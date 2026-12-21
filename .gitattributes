@@ -1,0 +1,2 @@
+# Line ends stay LF on every machine, so the copy from spart-report compares byte for byte.
+* text=auto eol=lf
