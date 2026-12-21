@@ -235,14 +235,14 @@ One definition for the report, `spart-report query polls`, the agent tool `get_p
 
 Evaluated by `spart-report gate`; the only feature that sets a failing exit code.
 
-| Rule                           | Passes when                                                                             |
-| ------------------------------ | --------------------------------------------------------------------------------------- |
-| `requireComplete` (default on) | Every run finished, was reported without degradation, and its results were read in full |
-| `maxFailures`                  | failed − known issues ≤ limit                                                           |
-| `minPassRate`                  | (passed + flaky) / (tests − skipped − known issues) ≥ limit                             |
-| `maxFlaky`                     | flaky ≤ limit                                                                           |
-| `maxNewFailures`               | new failures − known issues ≤ limit. Fails with an explanation when there is no history |
-| `minTests`                     | tests − skipped ≥ limit                                                                 |
-| `maxWallMs`                    | wall-clock time ≤ limit                                                                 |
+| Rule                           | Passes when                                                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireComplete` (default on) | Every run finished, was reported without degradation, and its results were read in full; no error outside any test (a test file that could not be loaded, a run that found no tests); at least one test ran |
+| `maxFailures`                  | failed − known issues ≤ limit                                                                                                                                                                               |
+| `minPassRate`                  | (passed + flaky) / (tests − skipped − known issues) ≥ limit                                                                                                                                                 |
+| `maxFlaky`                     | flaky ≤ limit                                                                                                                                                                                               |
+| `maxNewFailures`               | new failures − known issues ≤ limit. Fails with an explanation when there is no history                                                                                                                     |
+| `minTests`                     | tests − skipped ≥ limit                                                                                                                                                                                     |
+| `maxWallMs`                    | wall-clock time ≤ limit                                                                                                                                                                                     |
 
 A **known issue** entry excludes matching failures until its expiry date. An entry with no matching condition, or with an invalid pattern, matches nothing.
