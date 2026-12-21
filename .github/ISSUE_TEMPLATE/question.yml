@@ -1,0 +1,29 @@
+name: Question
+description: Not sure how something works, or how to set it up.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [documentation](https://github.com/Spartaficial/spart-report-support#documentation) may already answer it. **Never paste a service token or a password.**
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - The reporter
+        - The report
+        - The spart-report command line
+        - History
+        - The service
+        - MCP tools for agents
+        - More than one
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you are trying to achieve, and what you have tried so far.
+    validations:
+      required: true

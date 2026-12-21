@@ -1,0 +1,14 @@
+# Caddy in front of the SPART-Report service; see docker-compose.tls.yml.
+# Caddy obtains and renews the certificate itself, redirects http to https, and passes the
+# caller's address on in X-Forwarded-For.
+
+{$SPARTA_DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy sparta:8080 {
+		# Uploads of up to 512 MB take time on a slow line: half an hour, as the service itself allows.
+		transport http {
+			read_timeout 30m
+			write_timeout 30m
+		}
+	}
+}

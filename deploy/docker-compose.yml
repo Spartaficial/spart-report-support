@@ -1,0 +1,68 @@
+# The SPART-Report service with Postgres. The step-by-step guide is docs/service.md (Hosting the service).
+# Commands are run from the folder that holds this file.
+#
+# 1. Copy .env.example to .env and set POSTGRES_PASSWORD.
+# 2. docker compose up -d                 (pulls the image)
+# 3. Create a project and an upload token:
+#      docker compose exec sparta node server.mjs admin project create shop
+#      docker compose exec sparta node server.mjs admin token create --project shop --scopes upload
+# 4. Upload results from a test run and open http://localhost:8080/
+#
+# Outside a trusted network: put TLS in front of port 8080 (docker-compose.tls.yml does that with Caddy),
+# set SPARTA_PUBLIC_URL to its https address, and do not use SPARTA_AUTH=open-read.
+
+services:
+  sparta:
+    image: ghcr.io/spartaficial/spart-report-server:${SPARTA_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "${SPARTA_HOST_PORT:-8080}:8080"
+    environment:
+      SPARTA_DATABASE_URL: postgres://sparta:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/sparta
+      SPARTA_PUBLIC_URL: ${SPARTA_PUBLIC_URL:-}
+      # Variables left out of .env arrive empty, which the service treats as not set.
+      SPARTA_AUTH: ${SPARTA_AUTH:-}
+      SPARTA_OIDC_ISSUER: ${SPARTA_OIDC_ISSUER:-}
+      SPARTA_OIDC_CLIENT_ID: ${SPARTA_OIDC_CLIENT_ID:-}
+      SPARTA_OIDC_CLIENT_SECRET: ${SPARTA_OIDC_CLIENT_SECRET:-}
+      SPARTA_OIDC_SCOPES: ${SPARTA_OIDC_SCOPES:-}
+      SPARTA_ADMINS: ${SPARTA_ADMINS:-}
+      SPARTA_DEFAULT_ROLE: ${SPARTA_DEFAULT_ROLE:-}
+      SPARTA_RETENTION_DAYS: ${SPARTA_RETENTION_DAYS:-180}
+      SPARTA_HISTORY_DEPTH: ${SPARTA_HISTORY_DEPTH:-}
+      SPARTA_TRUST_PROXY: ${SPARTA_TRUST_PROXY:-}
+      SPARTA_ACCESS_LOG: ${SPARTA_ACCESS_LOG:-}
+      SPARTA_MCP: ${SPARTA_MCP:-}
+    volumes:
+      - sparta-data:/data
+    # The service writes only to /data. Everything else is read-only, and it gets no extra privileges.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sparta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: sparta
+    volumes:
+      - sparta-db:/var/lib/postgresql/data
+    # No published port: only the service reaches the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sparta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sparta-data:
+  sparta-db:

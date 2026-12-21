@@ -1,0 +1,89 @@
+name: Bug report
+description: The reporter, the report, the command line or the service fails, or does the wrong thing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. **Never paste a service token (`SPARTA_TOKEN`) or a password.** Reports, screenshots and traces show your application and test data: share only what may be public. Issues here are public.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - The reporter (during a Playwright run)
+        - The report (in the browser)
+        - The spart-report command line
+        - History
+        - The service (container image)
+        - MCP tools for agents
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SPART-Report version
+      description: Run `npm ls @spartaficial/spart-report` in your project. For the service, the image tag.
+      placeholder: "0.0.1"
+    validations:
+      required: true
+  - type: input
+    id: playwright
+    attributes:
+      label: Playwright version
+      description: Run `npx playwright --version`.
+      placeholder: "1.66.1"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Node.js version and operating system
+      placeholder: "Node 24.11, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Where does it run?
+      options:
+        - On my machine (local)
+        - GitHub Actions
+        - Azure DevOps
+        - GitLab CI
+        - Jenkins
+        - Other CI
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Reporter options
+      description: The `reporter` entry of your `playwright.config.ts`, or the command you ran.
+      render: ts
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The error or the line starting with `SPART-Report:` with its full text, and what led to it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Report, results or screenshots
+      description: Attach a zipped report or `sparta-results` folder, or screenshots, if they may be public. A small test that shows the problem helps most.
+  - type: checkboxes
+    id: confidential
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no token, no password and nothing confidential.
+          required: true

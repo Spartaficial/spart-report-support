@@ -1,0 +1,35 @@
+# TLS in front of the service, with Caddy. Used together with docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+#
+# Set in .env: SPARTA_DOMAIN (the host name people use) and SPARTA_PUBLIC_URL=https://<that name>.
+# With SPARTA_DOMAIN=localhost, Caddy signs the certificate with its own local authority, which is
+# enough to try it out; a real name that points at this machine gets a certificate from Let's Encrypt
+# (ports 80 and 443 must be reachable for that). Behind your own load balancer or ingress you do not
+# need this file: terminate TLS there and set SPARTA_TRUST_PROXY to the number of proxies.
+
+services:
+  sparta:
+    # Only Caddy reaches the service; nothing on the host does.
+    ports: !reset []
+    environment:
+      SPARTA_TRUST_PROXY: "1"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SPARTA_DOMAIN: ${SPARTA_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - sparta
+
+volumes:
+  caddy-data:
+  caddy-config:

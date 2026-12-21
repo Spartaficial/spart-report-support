@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask privately
+    url: mailto:spartaficial@cerios.com
+    about: For anything you would rather not ask in a public issue.
+  - name: Report a security problem
+    url: https://github.com/Spartaficial/spart-report-support/security/advisories/new
+    about: Report it privately to the maintainers.
