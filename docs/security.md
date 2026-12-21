@@ -72,9 +72,9 @@ The npm package has no runtime dependencies and contains no service code; this i
 
 - The image is based on `node:24-alpine`, pinned by digest, and runs as the unprivileged user `node`. npm, npx, corepack and yarn are removed from it.
 - It works with a read-only root file system, no Linux capabilities and `no-new-privileges`; the Compose example runs it that way. It writes only to `/data`.
-- Its libraries (the Postgres driver, the OpenID Connect client, the MCP library) are bundled at build time from `package-lock.json`; the image installs nothing when it starts or is built.
+- Its libraries (the Postgres driver, the OpenID Connect client, the MCP library) are bundled at build time from `package-lock.json`; the image installs no npm packages when it starts or is built. When it is built it takes the latest fixes of its Alpine packages.
 - Every change runs CodeQL (security-extended queries), `npm audit` and a Trivy scan of the image that fails on fixable high and critical findings. Trivy sees the image's operating system packages but not the libraries bundled into `server.mjs`; those come from the lock file, which `npm audit` checks. GitHub Actions are pinned by commit. Dependabot proposes updates to npm packages, Actions and base images monthly; security fixes come as soon as GitHub reports them.
-- Releases publish the npm package with npm provenance and a CycloneDX SBOM, and the image for amd64 and arm64 with an SBOM and a provenance attestation.
+- Releases publish the npm package through npm trusted publishing, so no long-lived npm token exists, with a CycloneDX SBOM attached to the GitHub release; and the image for amd64 and arm64 with an SBOM and a provenance attestation. The npm package has no npm provenance statement: npm gives those only to packages built from a public source repository.
 
 ## 8. Known limitations
 
