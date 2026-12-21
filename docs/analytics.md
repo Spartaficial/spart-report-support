@@ -56,7 +56,7 @@ interval = [centre − half, centre + half]
 
 Below 5 runs the report says "not enough data" and shows no percentage. No single stability score is computed; a score would hide the sample size.
 
-Ranking of unstable tests: by flips, then by the lower bound of the interval, then by failures.
+Ranking of unstable tests: by changes of outcome, then by the lower bound of the interval, then by failures. The changes of outcome are the flips plus the flaky runs: a flaky run failed and then passed within its launch. A test that is flaky in every launch is therefore unstable, and ranks above a test that always fails.
 
 Limit: without the same commit on both sides, a change of result between launches can be a real fix or a real regression. The report cannot tell these apart and does not call them flaky.
 
@@ -170,6 +170,7 @@ What is never replaced:
 1. `step`: the innermost step that carries the error. Playwright gives an error to the step it was raised in and to every step around it, so the way down along steps with this error ends where it was raised. A step is named by its category and source location, as a call site is.
 2. `unfinished`: when no step carries the error, the innermost step that never ended. This is the case of a test that ran out of time: Playwright writes one message for it ("Test timeout of 30000ms exceeded."), gives it to no step, and reports no end for the steps that were open. The step it was waiting in is the place.
 3. `location`: when neither says anything, where the error itself says it was thrown.
+4. When the error that counts has no place by these three, the first later error of the same attempt that has one gives it, by its step or else its location. A test that runs out of time in `page.click` leaves two errors: "Test timeout of 30000ms exceeded.", with no step and no location, and "page.click: Test timeout of 30000ms exceeded.", in the step of the click and at its line. The shape stays that of the first; the place is that of the click.
 
 **When failures are one cause.** When shape and place are both equal. In two cases a failure joins only the tests of its own exact error: when no place was found, and when its message was longer than the 8,000 characters that are stored, since two such messages may differ where they were cut.
 
@@ -179,7 +180,7 @@ A cause can also be narrower than an exact error. Three tests that ran out of ti
 
 **Order.** Causes with the most tests first. Within a cause, the test that failed nearest the surface (the fewest steps around the place), then the earliest: the one worth opening first.
 
-**The rules are a contract.** Changing one sorts existing failures into other causes. The list has a version (`CAUSE_RULES`, now 2), which a report carries as `causeRules`. Version 2 keeps a thrown text; the key of every cause changed with it, since the version is part of the key.
+**The rules are a contract.** Changing one sorts existing failures into other causes. The list and the way the place is found have a version (`CAUSE_RULES`, now 3), which a report carries as `causeRules`. Version 2 keeps a thrown text. Version 3 takes the place of an error that has none from a later error of the attempt. The key of every cause changes with the version, since the version is part of the key.
 
 ## Duration regressions
 

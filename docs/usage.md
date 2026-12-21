@@ -322,12 +322,12 @@ await evidence(testInfo, "export", {
 
 The package exports the shape as a type, for a team that would rather import it than copy it: `import type { Evidence } from "@spartaficial/spart-report"`. It is a type only and is gone when the test is compiled, so the test still needs nothing from the package to run.
 
-**What the card shows.** Its kind, one line, how long it took, then what was sent and what came back.
+**What the card shows.** Its kind, one line, how long it took, then what was sent and what came back. Fields the shape does not name, such as `request` and `response` in place of `input` and `output`, are shown under "Other fields", as they are.
 
-| Kind      | The line                                                                                                                                                                 | Under it              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| `http`    | `summary`, or the method and the address without its origin: `POST /orders`. Then the status: `status`, or that of `output`. `POST /orders → 503`, and `412 ms` after it | "Request", "Response" |
-| any other | `summary`, or `input` when that is a text or a list such as the words of a command. Then `status`                                                                        | "Input", "Output"     |
+| Kind      | The line                                                                                                                                                                                                   | Under it              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `http`    | `summary`, or the method and the address without its origin: `POST /orders`; nothing when `input` has neither. Then the status: `status`, or that of `output`. `POST /orders → 503`, and `412 ms` after it | "Request", "Response" |
+| any other | `summary`, or `input` when that is a text or a list such as the words of a command. Then `status`                                                                                                          | "Input", "Output"     |
 
 - For `http` the card reads `input: { method, url, headers?, body? }` and `output: { status?, headers?, body? }`. A missing method reads as `GET`.
 - Of a line of several lines the first is shown, and of a long one the first 200 characters. All of it is under the line.
