@@ -33,6 +33,7 @@ services:
       SPARTA_TRUST_PROXY: ${SPARTA_TRUST_PROXY:-}
       SPARTA_ACCESS_LOG: ${SPARTA_ACCESS_LOG:-}
       SPARTA_MCP: ${SPARTA_MCP:-}
+      SPARTA_HOSTED_TRACE_VIEWER: ${SPARTA_HOSTED_TRACE_VIEWER:-}
     volumes:
       - sparta-data:/data
     # The service writes only to /data. Everything else is read-only, and it gets no extra privileges.

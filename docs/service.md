@@ -86,7 +86,9 @@ The service speaks plain HTTP on port 8080. On anything but your own machine, pu
    docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
    ```
 
-With `SPARTA_DOMAIN=localhost`, Caddy signs the certificate with its own local authority, which browsers warn about; that is enough to try it out. A real name that points at the machine gets a certificate from Let's Encrypt, for which ports 80 and 443 must be reachable from the internet. On a network that is not, give Caddy a certificate of your own organisation instead (Caddy's `tls <cert> <key>` directive in `deploy/Caddyfile`).
+With `SPARTA_DOMAIN=localhost`, Caddy signs the certificate with its own local authority, which browsers warn about; that is enough to try it out. `spart-report upload` and MCP clients refuse that certificate (`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`) until Node.js trusts the authority: copy it out with `docker compose -f docker-compose.yml -f docker-compose.tls.yml cp caddy:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt` and set `NODE_EXTRA_CA_CERTS` to that file. A real name that points at the machine gets a certificate from Let's Encrypt, for which ports 80 and 443 must be reachable from the internet. On a network that is not, give Caddy a certificate of your own organisation instead (Caddy's `tls <cert> <key>` directive in `deploy/Caddyfile`).
+
+Every Compose command for this deployment names both files, `down -v` included: without `-f docker-compose.tls.yml` the volumes of Caddy stay behind.
 
 **Behind your own load balancer, ingress or gateway.** Terminate TLS there and forward to port 8080. Then set:
 
@@ -151,14 +153,15 @@ The variable `SPARTA_AUTH` sets this for the whole service.
 - **`tokens` has no way to open a report in a browser**, because a browser cannot send a token by itself. It suits a service that only scripts and agents read.
 - **`oidc`** signs people in through an OpenID Connect provider (with PKCE, state and nonce) and gives each person a role per project: viewer, maintainer or admin. Set `SPARTA_OIDC_ISSUER` and `SPARTA_OIDC_CLIENT_ID`, and register `<SPARTA_PUBLIC_URL>/auth/callback` as the redirect address at the provider. This has been tested against a stand-in provider only.
 
-A token belongs to one project and has the scope `upload`, `read` or both. It expires after 365 days unless it was created with another `--expires-days`. Create a `read` token for scripts and agents:
+A token belongs to one project and has the scope `upload`, `read` or both. It expires after 365 days unless it was created with another `--expires-days`. Create a `read` token for scripts and agents, list the tokens of a project with their ids (never their secrets), and revoke one by its id:
 
 ```bash
 docker compose exec sparta node server.mjs admin token create --project shop --scopes read --name dashboard
+docker compose exec sparta node server.mjs admin token list --project shop
 docker compose exec sparta node server.mjs admin token revoke <token id> --project shop
 ```
 
-**Guessing is slowed down.** One address may send 20 refused tokens in 15 minutes; after that every token from it is refused with `429` until the 15 minutes are over. Sign-in requests are limited to 30 a minute per address. The counts are kept in memory, per instance of the service.
+**Guessing is slowed down.** One address may send 20 refused tokens in 15 minutes; after that every token from it is refused with `429` until the 15 minutes are over. Sign-in requests are limited to 30 a minute per address. The counts are kept in memory, per instance of the service. On Docker Desktop (Windows and macOS) every caller reaches the containers from one address of Docker's own network, so there all callers share one count: a pipeline with a wrong token can hold up the uploads of the others for 15 minutes. On a Linux host the callers' own addresses arrive.
 
 **Traces.** A report served by the service does not carry Playwright's trace viewer, although a report generated to a folder does. The trace viewer draws what a trace recorded of the pages under test, on the address it is served from; on the service that address also holds people's sign-in and the API, and a trace is something anyone with an upload token can send. "Open trace" opens the trace in Playwright's hosted viewer, trace.playwright.dev, on Microsoft's address instead: the browser hands the trace over and does not upload it. `SPARTA_HOSTED_TRACE_VIEWER=off` leaves that out, for a network without internet access or one that does not allow the site; a trace is then a download, with the command that opens it.
 
@@ -225,7 +228,7 @@ Limits that cannot be changed by a setting: one attachment 512 MB, one event fil
 - **Back up both together.** The database refers to attachments in the data volume. Generated reports (`reports/` in the data volume) can be left out: they are rebuilt when opened.
 - **Tables are created and updated when the service starts.** There is no separate migration step. A service refuses to open data written by a newer version, so going back to an older version needs a backup from before the upgrade.
 
-**Backup with Compose.** From the `deploy` folder. The database first, then the data volume, through a throwaway container that writes into the current folder:
+**Backup with Compose.** From the `deploy` folder. The database first, then the data volume, through a throwaway container that writes into the current folder. On Windows, run these in PowerShell: Git Bash turns the paths inside the containers (`/tmp/…`, `/backup/…`) into Windows paths, unless `MSYS_NO_PATHCONV=1` is set.
 
 ```bash
 docker compose exec -T db pg_dump -U sparta --format=custom --file=/tmp/sparta.dump sparta

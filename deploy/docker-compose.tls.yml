@@ -21,6 +21,8 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      # HTTP/3, which Caddy offers to browsers.
+      - "443:443/udp"
     environment:
       SPARTA_DOMAIN: ${SPARTA_DOMAIN:-localhost}
     volumes:

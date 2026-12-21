@@ -3,14 +3,14 @@
 	"version": "0.0.1",
 	"files": {
 		"docs/usage.md": "3e36bc3565765ee0b0c5e47690266d1a23dc646e2d759641987013d5ca4e58c8",
-		"docs/ci.md": "3f6bf956ec5ebe4f55a55a548109c2c02ebde2c688671a61480618d55b3cd59d",
-		"docs/service.md": "733ab1111131bd3a6f086a58ef9e4634e1a4a83902923722920f69662614a1a3",
+		"docs/ci.md": "203570d3026e7e0f4d15c163329ada29e477ea7b59f79c32a604afd72cba3397",
+		"docs/service.md": "05c6ad185204c32421efb8dfb99514365460ad9aa8def7bb53a191152b76fba4",
 		"docs/security.md": "ebbc0d07734fe6f707eed0eb4bf70ce834b3107bdf0fde214558fb28d7d89df8",
 		"docs/analytics.md": "f2fd365538185e008e2a893271e9c9f8d218894fcd260b0c1c24728a2646a1ce",
 		"docs/digest.md": "2e165cb7a6652a34f6f683dfdaeee562b582faff69936bd10fc60a70597030b3",
-		"deploy/docker-compose.yml": "01d8ae6cde3ce4a91c3b4a3032544b32b4c47c4781c5ac10a76853914c317d1d",
-		"deploy/docker-compose.tls.yml": "711f18074257c9f12703787a998c7dce3fdf835e1cc0b11590ec1b334d265039",
+		"deploy/docker-compose.yml": "26f79b30776593882171b3737ae21ef14dea001cd35311b969b40134df5cf978",
+		"deploy/docker-compose.tls.yml": "cd45611efcd89a21da4e422e07e383b04e4545bf99660a1ba9ca7045c6cbb60f",
 		"deploy/Caddyfile": "b795f37111afbaf6c372015e322950a22d4eca505be6359be2693509727a2bb6",
-		"deploy/.env.example": "3db3a2aab052d8b2edce529164a0968879c5dbb69aa7a7042e7c2bbb315e380e"
+		"deploy/.env.example": "51bef94d8b32521721edc8edec0d328063665719ab34874e1a8e63f8807d1a6a"
 	}
 }

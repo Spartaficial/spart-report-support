@@ -91,7 +91,9 @@ jobs:
       - run: npx playwright test --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sparta-results-$, { { matrix.shard } }, path: sparta-results/ }
+        with:
+          name: sparta-results-${{ matrix.shard }}
+          path: sparta-results/
 
   report:
     needs: test
